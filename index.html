@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalmMe - App Anti Panico</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; color: white; overflow-x: hidden; }
+        .hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px 15px; }
+        .logo { font-size: 4rem; margin-bottom: 15px; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        h1 { font-size: 2.5rem; margin-bottom: 15px; background: linear-gradient(45deg, #e94560, #ff6b6b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .tagline { font-size: 1.1rem; opacity: 0.9; margin-bottom: 25px; line-height: 1.5; }
+        .panic-btn { width: 180px; height: 180px; border-radius: 50%; background: linear-gradient(145deg, #e94560, #c73e54); border: none; color: white; font-size: 1.3rem; font-weight: bold; cursor: pointer; box-shadow: 0 0 50px rgba(233,69,96,0.6); animation: pulse 2s infinite; margin: 25px auto; display: block; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+        .panic-btn:active { transform: scale(0.95); }
+        @keyframes pulse { 0%,100% { box-shadow: 0 0 50px rgba(233,69,96,0.6); } 50% { box-shadow: 0 0 80px rgba(233,69,96,0.9); } }
+        .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-width: 500px; margin: 25px auto; }
+        .feature { background: rgba(255,255,255,0.1); padding: 15px; border-radius: 12px; }
+        .feature-icon { font-size: 2rem; margin-bottom: 8px; }
+        .feature h3 { color: #e94560; font-size: 0.95rem; margin-bottom: 5px; }
+        .feature p { font-size: 0.8rem; opacity: 0.8; }
+        .demo-btn { display: inline-block; padding: 12px 30px; background: linear-gradient(45deg, #4ecdc4, #44a08d); color: white; text-decoration: none; border-radius: 50px; font-weight: bold; margin: 8px; font-size: 1rem; }
+        .hidden { display: none !important; }
+        #app-view { min-height: 100vh; padding: 20px 15px; max-width: 600px; margin: 0 auto; }
+        .back-btn { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: white; padding: 10px 20px; border-radius: 25px; cursor: pointer; margin-bottom: 20px; font-size: 0.95rem; }
+        .back-btn:active { background: rgba(255,255,255,0.25); }
+        .breathing-circle { width: 160px; height: 160px; border-radius: 50%; background: linear-gradient(145deg, #4ecdc4, #44a08d); margin: 25px auto; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1rem; transition: transform 4s ease-in-out; cursor: pointer; touch-action: manipulation; box-shadow: 0 10px 40px rgba(78,205,196,0.3); }
+        .breathing-circle.inhale { transform: scale(1.3); }
+        .section { background: rgba(255,255,255,0.08); border-radius: 16px; padding: 20px; margin: 15px 0; }
+        .section h2 { color: #e94560; margin-bottom: 12px; font-size: 1.2rem; }
+        .grounding-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 15px 0; }
+        .grounding-item { background: rgba(78,205,196,0.15); padding: 12px; border-radius: 10px; text-align: center; font-size: 0.9rem; }
+        .sound-btn { padding: 15px; background: rgba(255,255,255,0.15); border: none; border-radius: 12px; color: white; cursor: pointer; margin: 6px; font-size: 0.9rem; min-width: 80px; transition: all 0.3s ease; }
+        .sound-btn:hover, .sound-btn.active { background: rgba(233,69,96,0.5); transform: scale(1.05); }
+        .sound-btn.playing { background: linear-gradient(145deg, #4ecdc4, #44a08d); animation: pulse 1.5s infinite; }
+        .emergency-btn { padding: 16px; border: none; border-radius: 12px; color: white; font-weight: bold; margin: 8px; cursor: pointer; flex: 1; min-width: 100px; font-size: 0.95rem; touch-action: manipulation; }
+        .emergency-btn:active { transform: scale(0.95); }
+        .red { background: linear-gradient(145deg, #e94560, #c73e54); }
+        .green { background: linear-gradient(145deg, #4ecdc4, #44a08d); }
+        .blue { background: linear-gradient(145deg, #667eea, #764ba2); }
+        #panic-fullscreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #e94560, #c73e54); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; text-align: center; }
+        #panic-fullscreen h1 { font-size: 2rem; margin-bottom: 20px; }
+        #panic-fullscreen .breathing-circle { width: 200px; height: 200px; background: rgba(255,255,255,0.3); }
+        #panic-text { font-size: 1.3rem; margin: 25px 0; }
+        .close-panic { padding: 18px 45px; font-size: 1.2rem; background: white; color: #e94560; border: none; border-radius: 50px; cursor: pointer; font-weight: bold; touch-action: manipulation; }
+        .close-panic:active { transform: scale(0.95); }
+        footer { text-align: center; padding: 25px; opacity: 0.6; font-size: 0.85rem; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <!-- LANDING PAGE -->
+    <div id="landing-view" class="hero">
+        <div class="logo">🫁</div>
+        <h1>CalmMe</h1>
+        <p class="tagline">Quando l'ansia colpisce,<br>CalmMe è lì con te.</p>
+        <button class="panic-btn" id="mainPanicBtn" onclick="openPanicMode()">🚨 SONO IN PANICO</button>
+        <a href="#" onclick="showApp(); return false;" class="demo-btn">Prova Demo →</a>
+        <div class="features">
+            <div class="feature"><div class="feature-icon">🌬️</div><h3>Respira</h3><p>4-7-8 guidato</p></div>
+            <div class="feature"><div class="feature-icon">👁️</div><h3>Grounding</h3><p>5-4-3-2-1</p></div>
+            <div class="feature"><div class="feature-icon">🎵</div><h3>Suoni</h3><p>Relax reali</p></div>
+            <div class="feature"><div class="feature-icon">📞</div><h3>Aiuto</h3><p>Emergenza</p></div>
+        </div>
+        <footer>CalmMe - Non sei mai solo 💙<br>Per emergenze: 112</footer>
+    </div>
+
+    <!-- APP DEMO -->
+    <div id="app-view" class="hidden">
+        <button class="back-btn" onclick="showLanding()">← Torna Home</button>
+        <button class="panic-btn" onclick="openPanicMode()">🚨 SONO IN PANICO</button>
+        
+        <div class="section">
+            <h2>🌬️ Respira (4-7-8)</h2>
+            <div class="breathing-circle" id="breathCircle" onclick="toggleBreath()">Tocca</div>
+            <p id="breathText" style="text-align: center; margin-top: 15px; font-size: 1rem;">Inspira... 4s | Trattieni... 7s | Espira... 8s</p>
+        </div>
+        
+        <div class="section">
+            <h2>👁️ Grounding 5-4-3-2-1</h2>
+            <div class="grounding-grid">
+                <div class="grounding-item">👁️ 5 cose che vedi</div>
+                <div class="grounding-item">👂 4 cose che senti</div>
+                <div class="grounding-item">✋ 3 cose che tocchi</div>
+                <div class="grounding-item">👃 2 cose che annusi</div>
+                <div class="grounding-item">👅 1 cosa che gusti</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>🎵 Suoni Relax</h2>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center;">
+                <button class="sound-btn" onclick="playSound('rain')">🌧️ Pioggia</button>
+                <button class="sound-btn" onclick="playSound('ocean')">🌊 Onde</button>
+                <button class="sound-btn" onclick="playSound('forest')">🌲 Foresta</button>
+                <button class="sound-btn" onclick="stopAllSounds()" style="background: rgba(233,69,96,0.3);">⏹️ Stop</button>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>📞 Emergenza</h2>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;">
+                <button class="emergency-btn red" onclick="callEmergency()">🚨 112</button>
+                <button class="emergency-btn green" onclick="callFriend()">👤 Amico</button>
+                <button class="emergency-btn blue" onclick="openHelpline()">📱 Aiuto</button>
+            </div>
+        </div>
+        
+        <footer>CalmMe - Non sei mai solo 💙</footer>
+    </div>
+
+    <!-- FULLSCREEN PANIC MODE -->
+    <div id="panic-fullscreen" class="hidden">
+        <h1>🤝 Respira insieme a noi</h1>
+        <div class="breathing-circle" id="panicBreath"></div>
+        <p id="panic-text">Inspira... (4s)</p>
+        <button class="close-panic" onclick="closePanicMode()">Mi sento meglio</button>
+    </div>
+
+    <script>
+        // AUDIO CONTEXT FOR SOUND GENERATION
+        let audioCtx = null;
+        let activeNodes = [];
+        
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            return audioCtx;
+        }
+        
+        function createWhiteNoise(duration = 999999) {
+            const ctx = initAudio();
+            const bufferSize = 2 * ctx.sampleRate;
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const output = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1;
+            }
+            return buffer;
+        }
+        
+        function createBrownNoise() {
+            const ctx = initAudio();
+            const bufferSize = 2 * ctx.sampleRate;
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const output = buffer.getChannelData(0);
+            let lastOut = 0;
+            for (let i = 0; i < bufferSize; i++) {
+                const white = Math.random() * 2 - 1;
+                output[i] = (lastOut + (0.02 * white)) / 1.02;
+                lastOut = output[i];
+                output[i] *= 3.5;
+            }
+            return buffer;
+        }
+        
+        function playSound(type) {
+            stopAllSounds();
+            const ctx = initAudio();
+            if (ctx.state === 'suspended') ctx.resume();
+            
+            const source = ctx.createBufferSource();
+            let gainNode = ctx.createGain();
+            
+            source.connect(gainNode);
+            gainNode.connect(ctx.destination);
+            
+            if (type === 'rain') {
+                // Pioggia: rumore bianco filtrato
+                const buffer = createWhiteNoise();
+                source.buffer = buffer;
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 4000;
+                source.disconnect();
+                source.connect(filter);
+                filter.connect(gainNode);
+                gainNode.gain.value = 0.15;
+                document.querySelectorAll('.sound-btn')[0].classList.add('playing');
+            } else if (type === 'ocean') {
+                // Onde: rumore brown con modulazione
+                const buffer = createBrownNoise();
+                source.buffer = buffer;
+                gainNode.gain.value = 0.4;
+                const lfo = ctx.createOscillator();
+                const lfoGain = ctx.createGain();
+                lfo.frequency.value = 0.1;
+                lfoGain.gain.value = 0.3;
+                lfo.connect(lfoGain);
+                lfoGain.connect(gainNode.gain);
+                lfo.start();
+                source.onended = () => lfo.stop();
+                document.querySelectorAll('.sound-btn')[1].classList.add('playing');
+            } else if (type === 'forest') {
+                // Foresta: rumore filtrato con variazioni
+                const buffer = createWhiteNoise();
+                source.buffer = buffer;
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 2000;
+                filter.Q.value = 0.5;
+                source.disconnect();
+                source.connect(filter);
+                filter.connect(gainNode);
+                gainNode.gain.value = 0.1;
+                document.querySelectorAll('.sound-btn')[2].classList.add('playing');
+            }
+            
+            source.loop = true;
+            source.start();
+            activeNodes.push(source);
+            source.onended = () => {
+                activeNodes = activeNodes.filter(n => n !== source);
+            };
+        }
+        
+        function stopAllSounds() {
+            activeNodes.forEach(node => {
+                try { node.stop(); } catch(e) {}
+            });
+            activeNodes = [];
+            document.querySelectorAll('.sound-btn').forEach(btn => btn.classList.remove('playing'));
+        }
+        
+        // NAVIGATION
+        function showApp() {
+            document.getElementById('landing-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('hidden');
+            initAudio();
+        }
+        
+        function showLanding() {
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('landing-view').classList.remove('hidden');
+            stopBreath();
+            stopAllSounds();
+        }
+        
+        // PANIC MODE
+        function openPanicMode() {
+            document.getElementById('panic-fullscreen').classList.remove('hidden');
+            startPanicBreath();
+            initAudio();
+        }
+        
+        function closePanicMode() {
+            document.getElementById('panic-fullscreen').classList.add('hidden');
+            stopBreath();
+        }
+        
+        // BREATHING EXERCISES
+        let breathInterval;
+        let currentBreathPhase = 0;
+        
+        function toggleBreath() {
+            if (breathInterval) {
+                stopBreath();
+            } else {
+                startBreath();
+            }
+        }
+        
+        function startBreath() {
+            const circle = document.getElementById('breathCircle');
+            const text = document.getElementById('breathText');
+            circle.innerHTML = '🌬️';
+            
+            breathInterval = setInterval(() => {
+                // Inspira (4s)
+                circle.classList.add('inhale');
+                circle.classList.remove('exhale');
+                text.innerHTML = 'Inspira... (4s)';
+                
+                // Trattieni (7s) dopo inspirazione
+                setTimeout(() => {
+                    if (!breathInterval) return;
+                    text.innerHTML = 'Trattieni... (7s)';
+                }, 4000);
+                
+                // Espira (8s)
+                setTimeout(() => {
+                    if (!breathInterval) return;
+                    circle.classList.remove('inhale');
+                    circle.classList.add('exhale');
+                    text.innerHTML = 'Espira lentamente... (8s)';
+                }, 7000);
+            }, 100);
+        }
+        
+        function stopBreath() {
+            clearInterval(breathInterval);
+            breathInterval = null;
+            const circle = document.getElementById('breathCircle');
+            circle.classList.remove('inhale', 'exhale');
+            circle.innerHTML = 'Tocca';
+            document.getElementById('breathText').innerHTML = 'Inspira... 4s | Trattieni... 7s | Espira... 8s';
+        }
+        
+        function startPanicBreath() {
+            const circle = document.getElementById('panicBreath');
+            const text = document.getElementById('panic-text');
+            circle.style.background = 'rgba(255,255,255,0.3)';
+            
+            breathInterval = setInterval(() => {
+                circle.style.transform = 'scale(1.3)';
+                circle.style.background = 'rgba(255,255,255,0.5)';
+                text.innerHTML = 'Inspira... (4s)';
+                
+                setTimeout(() => {
+                    if (!breathInterval) return;
+                    text.innerHTML = 'Trattieni... (7s)';
+                }, 4000);
+                
+                setTimeout(() => {
+                    if (!breathInterval) return;
+                    circle.style.transform = 'scale(1)';
+                    circle.style.background = 'rgba(255,255,255,0.3)';
+                    text.innerHTML = 'Espira... (8s)';
+                }, 7000);
+            }, 100);
+        }
+        
+        // EMERGENCY FUNCTIONS
+        function callEmergency() {
+            if (confirm('Chiamare il 112?')) {
+                window.location.href = 'tel:112';
+            }
+        }
+        
+        function callFriend() {
+            alert('📱 Per chiamare un amico:\n\n1. Aggiungi un contatto preferito\n2. O usa il pulsante qui sotto');
+            window.location.href = 'tel:';
+        }
+        
+        function openHelpline() {
+            window.open('https://www.telefonoamico.it/', '_blank');
+        }
+    </script>
+</body>
+</html>
